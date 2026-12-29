@@ -10,6 +10,12 @@
   var STORAGE_KEY = 'goodjob_english_v1';
   var DATA = window.AlphabetData;
   var ENGINE = window.StrokeEngine;
+  var analytics = window.GoodJobAnalytics.createAnalyticsStore({
+    appId: 'goodjob-english',
+    appTitle: '참 잘했어요 영어',
+    scoringRulesVersion: 'english-rules-v1.0',
+    scoringRubric: { perfect: 10, order: 7, traced: 5, wrong: 0 }
+  });
 
   // =========================================================
   // 1. 상태 & localStorage 관리
@@ -67,6 +73,8 @@
     toastTimer: null,
     canvasCssSize: 320,
     praiseIndex: 0,
+    currentHintCount: 0,
+    currentWrongReasons: [],
     speakLog: []
   };
 
@@ -81,7 +89,8 @@
       lobby: document.getElementById('view-lobby'),
       practice: document.getElementById('view-practice'),
       result: document.getElementById('view-result'),
-      board: document.getElementById('view-board')
+      board: document.getElementById('view-board'),
+      dashboard: document.getElementById('view-dashboard')
     },
     coverProgressNote: document.getElementById('cover-progress-note'),
     btnOpenNotebook: document.getElementById('btn-open-notebook'),
@@ -95,6 +104,7 @@
     badgeLower: document.getElementById('badge-lower'),
     badgePair: document.getElementById('badge-pair'),
     btnOpenBoard: document.getElementById('btn-open-board'),
+    btnOpenDashboard: document.getElementById('btn-open-dashboard'),
     btnVoiceTest: document.getElementById('btn-voice-test'),
     btnResetProgress: document.getElementById('btn-reset-progress'),
 
@@ -137,6 +147,7 @@
     btnNextCourse: document.getElementById('btn-next-course'),
     btnRetryCourse: document.getElementById('btn-retry-course'),
     btnResultBoard: document.getElementById('btn-result-board'),
+    btnResultDashboard: document.getElementById('btn-result-dashboard'),
     btnResultLobby: document.getElementById('btn-result-lobby'),
 
     btnBoardLobby: document.getElementById('btn-board-lobby'),
@@ -144,6 +155,23 @@
     boardUpper: document.getElementById('board-upper'),
     boardLower: document.getElementById('board-lower'),
     boardPair: document.getElementById('board-pair'),
+
+    btnDashLobby: document.getElementById('btn-dash-lobby'),
+    dashRulesBadge: document.getElementById('dash-rules-badge'),
+    dashKpiSessions: document.getElementById('dash-kpi-sessions'),
+    dashKpiAvg: document.getElementById('dash-kpi-avg'),
+    dashKpiHints: document.getElementById('dash-kpi-hints'),
+    dashKpiWeak: document.getElementById('dash-kpi-weak'),
+    dashTopWrong: document.getElementById('dash-top-wrong'),
+    dashReasons: document.getElementById('dash-reasons'),
+    dashTrend: document.getElementById('dash-trend'),
+    dashShareText: document.getElementById('dash-share-text'),
+    btnCopySummary: document.getElementById('btn-copy-summary'),
+    btnPrintReport: document.getElementById('btn-print-report'),
+    btnExportJson: document.getElementById('btn-export-json'),
+    btnExportCsv: document.getElementById('btn-export-csv'),
+    btnImportJson: document.getElementById('btn-import-json'),
+    inputImportJson: document.getElementById('input-import-json'),
 
     toast: document.getElementById('toast')
   };
@@ -258,19 +286,43 @@
     return msg;
   }
 
+  function splitBreathChunks(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return [];
+    return raw
+      .replace(/,\s*/g, '\n')
+      .replace(/([!?])\s+/g, '$1\n')
+      .split('\n')
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
   function speakKorean(text, delayMs, onDone) {
     stopSpeaking();
     var delay = typeof delayMs === 'number' ? delayMs : 0;
-    function run() {
+    var chunks = splitBreathChunks(text);
+
+    function runChunk(idx) {
+      if (idx >= chunks.length) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      logAndDispatchUtterance(text, 'ko-KR', 0.88, 1.05, onDone);
+      logAndDispatchUtterance(chunks[idx], 'ko-KR', 0.88, 1.05, function () {
+        if (idx + 1 < chunks.length) {
+          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 240));
+        } else if (typeof onDone === 'function') {
+          onDone();
+        }
+      });
     }
+
     if (delay > 0) {
-      state.speakTimers.push(setTimeout(run, delay));
+      state.speakTimers.push(setTimeout(function () { runChunk(0); }, delay));
     } else {
-      run();
+      runChunk(0);
     }
   }
 
@@ -303,25 +355,37 @@
     }
   }
 
-  // 단원 첫 문제 전용: 한국어 대·소문자/짝꿍 안내 → 400ms 쉬고 → 영어(en-US, rate 0.82) 호명
+  // 단원 첫 문제 전용: 한국어 "첫 글자야." → 350ms 쉬고 → 영어(en-US, rate 0.82) 호명
   function speakKoreanThenEnglish(koText, enText, initialDelayMs) {
     stopSpeaking();
     var delay = typeof initialDelayMs === 'number' ? initialDelayMs : 0;
-    function runSeq() {
+    var chunks = splitBreathChunks(koText);
+    function runChunk(idx) {
+      if (idx >= chunks.length) {
+        var gapTimer = setTimeout(function () {
+          logAndDispatchUtterance(enText, 'en-US', 0.82, 1.0);
+        }, 350);
+        state.speakTimers.push(gapTimer);
+        return;
+      }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      logAndDispatchUtterance(koText, 'ko-KR', 0.88, 1.05, function () {
-        var gapTimer = setTimeout(function () {
-          logAndDispatchUtterance(enText, 'en-US', 0.82, 1.0);
-        }, 400);
-        state.speakTimers.push(gapTimer);
+      logAndDispatchUtterance(chunks[idx], 'ko-KR', 0.88, 1.05, function () {
+        if (idx + 1 < chunks.length) {
+          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 240));
+        } else {
+          var gapTimer = setTimeout(function () {
+            logAndDispatchUtterance(enText, 'en-US', 0.82, 1.0);
+          }, 350);
+          state.speakTimers.push(gapTimer);
+        }
       });
     }
     if (delay > 0) {
-      state.speakTimers.push(setTimeout(runSeq, delay));
+      state.speakTimers.push(setTimeout(function () { runChunk(0); }, delay));
     } else {
-      runSeq();
+      runChunk(0);
     }
   }
 
@@ -360,6 +424,8 @@
       renderLobby();
     } else if (viewName === 'board') {
       renderBoard();
+    } else if (viewName === 'dashboard') {
+      renderDashboard();
     } else if (viewName === 'practice') {
       requestAnimationFrame(resizeCanvases);
     }
@@ -476,6 +542,58 @@
     });
   }
 
+  function renderDashboard() {
+    var sum = analytics.getSummary();
+    el.dashRulesBadge.textContent = sum.scoringRulesVersion;
+    el.dashKpiSessions.textContent = sum.totalSessions + '회';
+    el.dashKpiAvg.textContent = sum.avgScore + '점';
+    el.dashKpiHints.textContent = sum.totalHints + '회';
+    el.dashKpiWeak.textContent = sum.weakCharCount + '자';
+
+    el.dashTopWrong.innerHTML = '';
+    if (sum.topWrongChars.length === 0) {
+      el.dashTopWrong.innerHTML = '<p class="dash-empty">아직 틀린 알파벳 기록이 없어! 한 단원 쓰고 오면 여기에 차곡차곡 쌓여.</p>';
+    } else {
+      sum.topWrongChars.forEach(function (c, idx) {
+        var row = document.createElement('div');
+        row.className = 'dash-top-row';
+        row.innerHTML =
+          '<span class="dash-rank">' + (idx + 1) + '</span>' +
+          '<span class="dash-top-char">' + c.char + '</span>' +
+          '<div class="dash-top-meta">아쉬움·오답 <strong>' + c.wrongCount + '회</strong> · 힌트 ' + c.hintUses + '회</div>' +
+          '<span class="dash-reason-tag">' + c.topReasonLabel + '</span>';
+        el.dashTopWrong.appendChild(row);
+      });
+    }
+
+    el.dashReasons.innerHTML = '';
+    sum.reasonBreakdown.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'dash-bar-row';
+      row.innerHTML =
+        '<div class="dash-bar-head"><span>' + r.label + '</span><strong>' + r.count + '회 (' + r.pct + '%)</strong></div>' +
+        '<div class="dash-bar-track"><div class="dash-bar-fill reason-' + r.key + '" style="width:' + r.pct + '%;"></div></div>';
+      el.dashReasons.appendChild(row);
+    });
+
+    el.dashTrend.innerHTML = '';
+    if (sum.recentTrend.length === 0) {
+      el.dashTrend.innerHTML = '<p class="dash-empty">아직 끝낸 단원이 없네! 오늘 첫 단원부터 써볼까?</p>';
+    } else {
+      sum.recentTrend.forEach(function (t) {
+        var row = document.createElement('div');
+        row.className = 'dash-trend-row';
+        row.innerHTML =
+          '<div class="dash-trend-top"><span class="dash-trend-title">' + t.courseTitle + '</span><span class="dash-trend-score">' + t.score100 + '점</span></div>' +
+          '<div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + Math.max(4, t.score100) + '%;"></div></div>' +
+          '<span class="dash-trend-sub">' + t.dateLabel + ' · 힌트 ' + t.hintUses + '회 · 아쉬움·오답 ' + t.wrongTotal + '자</span>';
+        el.dashTrend.appendChild(row);
+      });
+    }
+
+    el.dashShareText.value = analytics.buildShareSummaryText();
+  }
+
   // =========================================================
   // 5. 코스 시작 & 문제 출제
   // =========================================================
@@ -542,6 +660,8 @@
     state.isTracingMode = false;
     state.traceFailCount = 0;
     state.pendingOrderResult = null;
+    state.currentHintCount = 0;
+    state.currentWrongReasons = [];
     state.strokes = [];
     state.currentStroke = null;
     guideRenderer.stop();
@@ -803,6 +923,8 @@
       status: gradeStatus,
       symbol: symbol,
       score: score,
+      hintUses: state.currentHintCount,
+      wrongReasons: state.currentWrongReasons.slice(),
       thumbnail: thumbnail
     });
     if (gradeStatus !== 'wrong') recordCharProgress(item.char, gradeStatus, score);
@@ -832,6 +954,7 @@
         state.isBusy = true;
         updateActionButtons();
         var traceMsg = DATA.pickRandom(DATA.MOM_VOICES.traceSuccess);
+        if (state.currentWrongReasons.indexOf('retry') === -1) state.currentWrongReasons.push('retry');
         showGradeOverlay('◎');
         setFeedback('perfect', '◎', traceMsg + ' (5점)');
         speakKoreanThenProceed(traceMsg, 1100, 420, function () {
@@ -869,10 +992,14 @@
     } else if (evalRes.grade === 'order') {
       state.isBusy = true;
       updateActionButtons();
-      state.pendingOrderResult = { item: item, score: 7, thumbnail: thumb, reason: evalRes.reason };
+      state.currentWrongReasons.push(analytics.classifyReason('order', evalRes.reason, false));
+      var shortOrderMsg = (evalRes.reason && evalRes.reason.indexOf('줄') !== -1)
+        ? '맞았는데, 빨간 줄에 맞춰봐~'
+        : DATA.pickRandom(DATA.MOM_VOICES.orderStroke);
+      state.pendingOrderResult = { item: item, score: 7, thumbnail: thumb, reason: shortOrderMsg };
       showGradeOverlay('△');
-      setFeedback('order', '△', evalRes.reason);
-      speakKorean(evalRes.reason, 0);
+      setFeedback('order', '△', shortOrderMsg);
+      speakKorean(shortOrderMsg, 0);
 
       setTimeout(function () {
         hideGradeOverlay();
@@ -886,9 +1013,11 @@
     } else {
       state.isBusy = true;
       updateActionButtons();
+      state.currentWrongReasons.push(analytics.classifyReason('wrong', evalRes.reason, false));
+      var shortWrongMsg = DATA.pickRandom(DATA.MOM_VOICES.wrong);
       showGradeOverlay('/');
-      setFeedback('wrong', '/', evalRes.reason);
-      speakKoreanThenEnglish(evalRes.reason, item.speech, 0);
+      setFeedback('wrong', '/', shortWrongMsg);
+      speakKoreanThenEnglish(shortWrongMsg, item.speech, 0);
 
       setTimeout(function () {
         hideGradeOverlay();
@@ -896,10 +1025,10 @@
         state.isTracingMode = true;
         state.strokes = [];
         clearDrawCanvas();
-        el.modeChip.textContent = '연한 선 따라 쓰기 (+5점)';
+        el.modeChip.textContent = '선 따라 쓰기 (+5점)';
         el.modeChip.classList.add('trace-mode');
         el.btnHint.classList.add('hidden');
-        setFeedback('wrong', '✎', '연하게 선 그어줄게, ‘' + item.char + '’ 줄 맞춰서 한번 따라 써봐!');
+        setFeedback('wrong', '✎', '선 따라, 줄 맞춰 써보자.');
         updateActionButtons();
         playAnimatedGuide(item);
       }, 1050);
@@ -977,6 +1106,13 @@
     state.progress.lastPosition = nextInfo.nextPos;
     saveProgress();
 
+    analytics.recordSession({
+      courseId: s.key,
+      courseTitle: s.title,
+      score100: score100,
+      items: s.results
+    });
+
     el.resultCourseName.textContent = s.title;
     el.resultScoreNum.textContent = String(score100);
     el.resultSummaryText.textContent =
@@ -1042,6 +1178,76 @@
     });
 
     el.btnOpenBoard.addEventListener('click', function () { showView('board'); });
+    el.btnOpenDashboard.addEventListener('click', function () { showView('dashboard'); });
+    el.btnDashLobby.addEventListener('click', function () { showView('lobby'); });
+
+    el.btnCopySummary.addEventListener('click', function () {
+      var txt = el.dashShareText.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast('요약 보고서를 복사했어!');
+        }).catch(function () {
+          el.dashShareText.select();
+          document.execCommand('copy');
+          showToast('요약 보고서를 복사했어!');
+        });
+      } else {
+        el.dashShareText.select();
+        document.execCommand('copy');
+        showToast('요약 보고서를 복사했어!');
+      }
+    });
+
+    el.btnPrintReport.addEventListener('click', function () {
+      if (typeof window.print === 'function') window.print();
+    });
+
+    el.btnExportJson.addEventListener('click', function () {
+      var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      analytics.triggerDownload(
+        'goodjob-english-backup-' + stamp + '.json',
+        analytics.buildExportJson(state.progress),
+        'application/json;charset=utf-8'
+      );
+      showToast('JSON 백업 파일을 저장했어!');
+    });
+
+    el.btnExportCsv.addEventListener('click', function () {
+      var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      analytics.triggerDownload(
+        'goodjob-english-report-' + stamp + '.csv',
+        analytics.buildExportCsv(),
+        'text/csv;charset=utf-8'
+      );
+      showToast('CSV 표 파일을 저장했어!');
+    });
+
+    el.btnImportJson.addEventListener('click', function () {
+      el.inputImportJson.value = '';
+      el.inputImportJson.click();
+    });
+
+    el.inputImportJson.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var res = analytics.importJson(String(reader.result || ''));
+        if (!res.ok) {
+          showToast(res.error);
+          return;
+        }
+        if (res.progress) {
+          try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(res.progress)); } catch (err) {}
+          state.progress = loadProgress();
+          saveProgress();
+        }
+        renderDashboard();
+        renderLobby();
+        showToast('기록을 모두 복원했어! (회차 ' + res.restoredSessions + '건)');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
     el.btnVoiceTest.addEventListener('click', function () {
       speakKoreanThenEnglish(DATA.pickRandom(DATA.MOM_VOICES.voiceTest), 'A, B, C', 0);
     });
@@ -1050,6 +1256,7 @@
       if (window.confirm('지금까지 써둔 점수와 ABC 벽보 도장을 모두 깨끗이 지우고 새 공책으로 시작할까?')) {
         state.progress = createDefaultProgress();
         saveProgress();
+        analytics.resetAll();
         renderLobby();
         showToast('새 영어 공책으로 깨끗하게 비워두었어!');
       }
@@ -1081,6 +1288,7 @@
       }
 
       state.isHintHolding = true;
+      state.currentHintCount += 1;
       if (e && typeof e.pointerId === 'number') {
         hintPointerId = e.pointerId;
         if (el.btnHint.setPointerCapture) {
@@ -1201,6 +1409,7 @@
       if (state.session) startCourse(state.session.courseType, state.session.unitIndex);
     });
     el.btnResultBoard.addEventListener('click', function () { showView('board'); });
+    el.btnResultDashboard.addEventListener('click', function () { showView('dashboard'); });
     el.btnResultLobby.addEventListener('click', function () { showView('lobby'); });
     el.btnBoardLobby.addEventListener('click', function () { showView('lobby'); });
 
@@ -1227,6 +1436,20 @@
   window.GoodJobEnglishApp = {
     getState: function () { return state; },
     getSpeakLog: function () { return state.speakLog.slice(); },
+    getAnalytics: function () { return analytics; },
+    importBackupJson: function (jsonStr) {
+      var res = analytics.importJson(jsonStr);
+      if (res.ok && res.progress) {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(res.progress)); } catch (err) {}
+        state.progress = loadProgress();
+        saveProgress();
+      }
+      if (res.ok) {
+        renderDashboard();
+        renderLobby();
+      }
+      return res;
+    },
     startCourse: startCourse,
     showView: showView,
     openNotebookFromCover: openNotebookFromCover
@@ -1234,5 +1457,8 @@
 
   bindEvents();
   renderCover();
+  analytics.init().then(function () {
+    if (state.view === 'dashboard') renderDashboard();
+  });
   registerServiceWorker();
 })();
