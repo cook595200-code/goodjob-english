@@ -2,7 +2,7 @@
   "appId": "goodjob-english",
   "appTitle": "참 잘했어요 영어",
   "version": "voice-v2.0-short",
-  "breathPauseMs": 240,
+  "breathPauseMs": 250,
   "firstQuestionPauseMs": 350,
   "tts": {
     "guideLang": "ko-KR",

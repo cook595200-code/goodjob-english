@@ -10,6 +10,7 @@
   var STORAGE_KEY = 'goodjob_english_v1';
   var DATA = window.AlphabetData;
   var ENGINE = window.StrokeEngine;
+  var adManager = window.GoodJobAdManager || null;
   var analytics = window.GoodJobAnalytics.createAnalyticsStore({
     appId: 'goodjob-english',
     appTitle: '참 잘했어요 영어',
@@ -312,7 +313,7 @@
       }
       logAndDispatchUtterance(chunks[idx], 'ko-KR', 0.88, 1.05, function () {
         if (idx + 1 < chunks.length) {
-          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 240));
+          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 250));
         } else if (typeof onDone === 'function') {
           onDone();
         }
@@ -373,7 +374,7 @@
       }
       logAndDispatchUtterance(chunks[idx], 'ko-KR', 0.88, 1.05, function () {
         if (idx + 1 < chunks.length) {
-          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 240));
+          state.speakTimers.push(setTimeout(function () { runChunk(idx + 1); }, 250));
         } else {
           var gapTimer = setTimeout(function () {
             logAndDispatchUtterance(enText, 'en-US', 0.82, 1.0);
@@ -420,13 +421,20 @@
     if (viewName === 'cover') {
       el.views.cover.classList.remove('cover-opening');
       renderCover();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'lobby') {
       renderLobby();
+      if (adManager) adManager.showBanner('lobby', document.getElementById('ad-slot-lobby'));
+    } else if (viewName === 'result') {
+      if (adManager) adManager.showBanner('result', document.getElementById('ad-slot-result'));
     } else if (viewName === 'board') {
       renderBoard();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'dashboard') {
       renderDashboard();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'practice') {
+      if (adManager) adManager.hideBanner();
       requestAnimationFrame(resizeCanvases);
     }
     window.scrollTo(0, 0);
@@ -1437,6 +1445,7 @@
     getState: function () { return state; },
     getSpeakLog: function () { return state.speakLog.slice(); },
     getAnalytics: function () { return analytics; },
+    getAdManager: function () { return adManager; },
     importBackupJson: function (jsonStr) {
       var res = analytics.importJson(jsonStr);
       if (res.ok && res.progress) {
@@ -1457,6 +1466,7 @@
 
   bindEvents();
   renderCover();
+  if (adManager) adManager.init();
   analytics.init().then(function () {
     if (state.view === 'dashboard') renderDashboard();
   });
