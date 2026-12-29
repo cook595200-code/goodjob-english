@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FDFBF7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="참 잘했어요 영어">
+  <meta name="description" content="에이·비·씨 대문자부터 소문자까지, 소리 듣고 줄 맞춰 쓰는 첫 영어 공책">
+  <title>참 잘했어요 영어 — 에이·비·씨 첫 영어 공책</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 1단: 첫 관문 영어 공책 표지 (Cover) ==================== -->
+    <section id="view-cover" class="view view-active view-cover" aria-label="참 잘했어요 영어 공책 표지">
+      <div class="cover-spine" aria-hidden="true"></div>
+      <div class="cover-paper">
+        <div class="cover-top-strip">
+          <span class="cover-edition">영어 받아쓰기 공책 · 3편 영어</span>
+          <span class="cover-grid-mark" aria-hidden="true">☰ 4선 노트</span>
+        </div>
+
+        <div class="cover-hero-box">
+          <!-- 빨간 '참 잘했어요' 표지 도장 -->
+          <div class="cover-stamp-svg-wrap" aria-hidden="true">
+            <svg viewBox="0 0 120 120" class="cover-stamp-svg">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#D94336" stroke-width="5"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#D94336" stroke-width="2" stroke-dasharray="4 3"/>
+              <text x="60" y="42" text-anchor="middle" fill="#D94336" font-size="16" font-weight="700">★</text>
+              <text x="60" y="66" text-anchor="middle" fill="#D94336" font-size="18" font-weight="700" font-family="Gowun Batang, serif">참 잘했어요</text>
+              <text x="60" y="86" text-anchor="middle" fill="#D94336" font-size="11" font-weight="700" font-family="Noto Sans KR, sans-serif">첫 영어 공책</text>
+            </svg>
+          </div>
+
+          <h1 class="cover-main-title">참 잘했어요<br><span class="cover-title-accent">영어</span></h1>
+          <p class="cover-sub-desc">에이·비·씨 대문자부터 소문자까지,<br>소리 듣고 줄 맞춰 쓰는 첫 영어 공책</p>
+          <p class="cover-mom-quote">“영어 공책 네 줄에 맞춰서 천천히 써봐,<br>금방 예쁘게 쓸 수 있어.”</p>
+
+          <!-- 4줄 영어 공책 & 연필 SVG 일러스트 -->
+          <div class="cover-illustration" aria-hidden="true">
+            <svg viewBox="0 0 264 114" class="pencil-svg">
+              <rect x="14" y="14" width="236" height="84" rx="12" fill="#FFFDF8" stroke="#D4C2A6" stroke-width="2.2"/>
+              <!-- 4선: 1번 윗선, 2번 가운데 점선, 3번 빨간 기준선, 4번 아랫선 -->
+              <line x1="22" y1="28" x2="242" y2="28" stroke="#B7CAE0" stroke-width="1.3"/>
+              <line x1="22" y1="49" x2="242" y2="49" stroke="#C5D4E6" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="22" y1="73" x2="242" y2="73" stroke="#E57A70" stroke-width="1.7"/>
+              <line x1="22" y1="88" x2="242" y2="88" stroke="#CBD6E2" stroke-width="1.1"/>
+              <!-- Aa Bb 손글씨 예시 -->
+              <path d="M48 73 L64 28 L80 73 M54 57 H74" fill="none" stroke="#1A1A1A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="101" cy="61" r="11" fill="none" stroke="#1A1A1A" stroke-width="4.8"/>
+              <line x1="112" y1="49" x2="112" y2="73" stroke="#1A1A1A" stroke-width="4.8" stroke-linecap="round"/>
+
+              <path d="M140 28 V73 M140 28 H155 C168 28 168 50 155 50 H140 M140 50 H157 C171 50 171 73 157 73 H140" fill="none" stroke="#1A1A1A" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="184" y1="28" x2="184" y2="73" stroke="#1A1A1A" stroke-width="4.8" stroke-linecap="round"/>
+              <circle cx="196" cy="61" r="11" fill="none" stroke="#1A1A1A" stroke-width="4.8"/>
+
+              <!-- 따뜻한 노란 연필 -->
+              <g transform="translate(166, 82) rotate(-19)">
+                <rect x="0" y="0" width="68" height="14" rx="3" fill="#F2BE42" stroke="#A6741B" stroke-width="1.6"/>
+                <rect x="0" y="4.5" width="68" height="5" fill="#E3A728"/>
+                <rect x="66" y="0" width="11" height="14" rx="2" fill="#E88B84" stroke="#A6554E" stroke-width="1.5"/>
+                <rect x="61" y="0" width="6.5" height="14" fill="#D5D2CA" stroke="#8C8980" stroke-width="1.3"/>
+                <polygon points="0,0 -16,7 0,14" fill="#F3D6B3" stroke="#A6741B" stroke-width="1.5"/>
+                <polygon points="-10,4.5 -16,7 -10,9.5" fill="#1A1A1A"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cover-nameplate">
+          <span>반 · 이름</span>
+          <strong id="cover-progress-note">우리 아가 첫 영어 공책</strong>
+        </div>
+
+        <button type="button" id="btn-open-notebook" class="btn-open-notebook">
+          <span class="btn-shimmer" aria-hidden="true"></span>
+          <span>[ 영어 공책 펼치기 (눌러서 시작) ]</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2단: 공책 목차 로비 ==================== -->
+    <section id="view-lobby" class="view" aria-label="영어 공책 목차 로비">
+      <div class="notebook-binding" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <header class="lobby-header">
+        <div class="lobby-top-row">
+          <button type="button" id="btn-back-cover" class="btn-mini-pill">← 표지 보기</button>
+          <span class="cover-stamp-mini" id="lobby-total-badge">0 / 78칸 썼어요</span>
+        </div>
+        <h2 class="lobby-title">참 잘했어요 영어</h2>
+        <p class="lobby-subtitle">오늘 어느 교시부터 네 줄에 맞춰 써볼까?</p>
+      </header>
+
+      <!-- 아까 쓰던 칸 이어쓰기 배너 -->
+      <div id="resume-banner" class="resume-banner hidden">
+        <div class="resume-info">
+          <span class="resume-tag">아까 쓰던 공책 이어서</span>
+          <strong id="resume-title">1교시 1단원 · 큰 글자 A~G</strong>
+        </div>
+        <button type="button" id="btn-resume" class="btn-resume-go">이어서 쓰기 →</button>
+      </div>
+
+      <!-- 3교시 커리큘럼 카드 -->
+      <main class="course-list" aria-label="영어 받아쓰기 교시 목차">
+        <!-- 1교시: 대문자 A~Z -->
+        <article class="course-card course-card-1">
+          <div class="course-card-head">
+            <span class="period-pill period-1">1교시 · 큰 글자</span>
+            <span class="course-score-badge" id="badge-upper">0 / 26자</span>
+          </div>
+          <h3 class="course-title">큰 글자 대문자 순서대로 쓰기 (A~Z)</h3>
+          <p class="course-desc">윗선부터 빨간 기준선까지 큼직하게 · 4단원 또는 26자 한 번에</p>
+          <div class="unit-btn-grid">
+            <button type="button" class="btn-unit btn-unit-1" data-course="upper" data-unit="0">1단원 <strong>A~G</strong></button>
+            <button type="button" class="btn-unit btn-unit-1" data-course="upper" data-unit="1">2단원 <strong>H~N</strong></button>
+            <button type="button" class="btn-unit btn-unit-1" data-course="upper" data-unit="2">3단원 <strong>O~T</strong></button>
+            <button type="button" class="btn-unit btn-unit-1" data-course="upper" data-unit="3">4단원 <strong>U~Z</strong></button>
+          </div>
+          <button type="button" class="btn-course-start" data-course="upper" data-unit="all">A~Z 26자 한 번에 다 쓰기</button>
+        </article>
+
+        <!-- 2교시: 소문자 a~z -->
+        <article class="course-card course-card-2">
+          <div class="course-card-head">
+            <span class="period-pill period-2">2교시 · 작은 글자</span>
+            <span class="course-score-badge" id="badge-lower">0 / 26자</span>
+          </div>
+          <h3 class="course-title">작은 글자 소문자 순서대로 쓰기 (a~z)</h3>
+          <p class="course-desc">가운데 점선·빨간 기준선·꼬리선까지 정확하게 맞춰 쓰기</p>
+          <div class="unit-btn-grid">
+            <button type="button" class="btn-unit btn-unit-2" data-course="lower" data-unit="0">1단원 <strong>a~g</strong></button>
+            <button type="button" class="btn-unit btn-unit-2" data-course="lower" data-unit="1">2단원 <strong>h~n</strong></button>
+            <button type="button" class="btn-unit btn-unit-2" data-course="lower" data-unit="2">3단원 <strong>o~t</strong></button>
+            <button type="button" class="btn-unit btn-unit-2" data-course="lower" data-unit="3">4단원 <strong>u~z</strong></button>
+          </div>
+          <button type="button" class="btn-course-start" data-course="lower" data-unit="all">a~z 26자 한 번에 쓰기</button>
+        </article>
+
+        <!-- 3교시: 대·소문자 짝꿍 Aa~Zz -->
+        <article class="course-card course-card-3">
+          <div class="course-card-head">
+            <span class="period-pill period-3">3교시 · 마무리</span>
+            <span class="course-score-badge" id="badge-pair">0 / 26쌍</span>
+          </div>
+          <h3 class="course-title">대·소문자 나란히 짝꿍 쓰기 (Aa~Zz)</h3>
+          <p class="course-desc">왼쪽엔 큰 글자, 오른쪽엔 작은 글자를 나란히 쓰는 종합 복습</p>
+          <div class="unit-btn-grid">
+            <button type="button" class="btn-unit btn-unit-3" data-course="pair" data-unit="0">1단원 <strong>Aa~Gg</strong></button>
+            <button type="button" class="btn-unit btn-unit-3" data-course="pair" data-unit="1">2단원 <strong>Hh~Nn</strong></button>
+            <button type="button" class="btn-unit btn-unit-3" data-course="pair" data-unit="2">3단원 <strong>Oo~Tt</strong></button>
+            <button type="button" class="btn-unit btn-unit-3" data-course="pair" data-unit="3">4단원 <strong>Uu~Zz</strong></button>
+          </div>
+        </article>
+      </main>
+
+      <div class="lobby-bottom-actions">
+        <button type="button" id="btn-open-board" class="btn-board">
+          <span class="btn-board-icon" aria-hidden="true">📋</span>
+          <span>
+            <strong>나의 ABC 알파벳 벽보</strong>
+            <small>대문자 26칸 · 소문자 26칸 · 짝꿍 진도 한눈에 보기</small>
+          </span>
+          <span class="btn-board-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <div class="lobby-utility-row">
+          <button type="button" id="btn-voice-test" class="btn-text-util">🔊 엄마 목소리 듣기</button>
+          <a href="./privacy.html" class="btn-text-util btn-text-muted">개인정보처리방침</a>
+          <button type="button" id="btn-reset-progress" class="btn-text-util btn-text-muted">공책 비우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 영어 받아쓰기 공책 화면 ==================== -->
+    <section id="view-practice" class="view" aria-label="영어 받아쓰기 화면">
+      <header class="practice-topbar">
+        <button type="button" id="btn-go-lobby" class="btn-top-nav" aria-label="목차로 돌아가기">← 목차로</button>
+        <div class="practice-meta">
+          <span id="practice-course-label" class="practice-course-label">1교시 대문자 A~G</span>
+          <strong id="practice-progress-text" class="practice-progress-text">1 / 7</strong>
+        </div>
+        <button type="button" id="btn-speak" class="btn-speak" aria-label="알파벳 소리 다시 듣기">
+          <span class="speak-icon" aria-hidden="true">🔊</span>
+          <span>다시 듣기</span>
+        </button>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="practice-progress-bar" class="progress-fill" style="width: 14%;"></div>
+      </div>
+
+      <!-- 대·소문자 혼동 방지 눈에 띄는 배지 & 한글 발음 도움말 -->
+      <div class="case-banner-row">
+        <span id="case-mode-badge" class="case-mode-badge case-upper">[큰 글자 대문자 쓰기]</span>
+        <div class="pron-hint-wrap">
+          <span id="pron-hint-text" class="pron-hint-text">'에이' 소리 알파벳</span>
+          <button type="button" id="btn-toggle-pron" class="btn-toggle-pron" aria-pressed="false">숨기기</button>
+        </div>
+      </div>
+
+      <!-- 엄마의 다정한 말풍선 -->
+      <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+        <span id="feedback-badge" class="feedback-badge hidden">◎</span>
+        <p id="feedback-text" class="feedback-text">큰 글자 대문자야! 윗선부터 빨간 기준선까지 반듯하게 써봐.</p>
+      </div>
+
+      <!-- 중앙 4줄(4선) 영어 공책 캔버스 -->
+      <div class="canvas-stage-wrap">
+        <div class="canvas-toolbar">
+          <span id="mode-chip" class="mode-chip">듣고 쓰기</span>
+          <button type="button" id="btn-hint" class="btn-hint" aria-label="누르고 있는 동안에만 살짝 힌트 보기">
+            <span aria-hidden="true">👀</span>
+            <span>살짝 힌트</span>
+            <small class="hint-hold-tag">꾹 누르기</small>
+          </button>
+        </div>
+
+        <div id="canvas-frame" class="canvas-frame">
+          <!-- 4줄(4선) 영어 공책 배경 가이드선 (16%, 42% 점선, 72% 빨간 기준선, 90%) -->
+          <div class="four-line-paper" aria-hidden="true">
+            <div class="fl-line fl-top"></div>
+            <div class="fl-line fl-mid"></div>
+            <div class="fl-line fl-base"><span class="fl-base-tag">빨간 기준선</span></div>
+            <div class="fl-line fl-desc"></div>
+            <div class="fl-pair-divider"></div>
+            <span class="fl-pair-tag fl-pair-left">큰 글자</span>
+            <span class="fl-pair-tag fl-pair-right">작은 글자</span>
+          </div>
+
+          <canvas id="guide-canvas" class="canvas-layer guide-layer"></canvas>
+          <canvas id="draw-canvas" class="canvas-layer draw-layer"></canvas>
+          <div id="grade-overlay" class="grade-overlay hidden" aria-hidden="true">
+            <svg id="grade-svg" viewBox="0 0 200 200" class="grade-svg"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 버튼 (다정한 구어체) -->
+      <footer id="controls-writing" class="practice-controls">
+        <button type="button" id="btn-clear" class="btn-ctrl btn-secondary">다시 쓸래</button>
+        <button type="button" id="btn-undo" class="btn-ctrl btn-secondary">한 획 지우기</button>
+        <button type="button" id="btn-submit" class="btn-ctrl btn-primary">다 썼어요!</button>
+      </footer>
+
+      <!-- 세모(△) 필순·줄 위치 확인 바 -->
+      <footer id="controls-order-review" class="practice-controls hidden">
+        <button type="button" id="btn-replay-guide" class="btn-ctrl btn-secondary">다시 볼래</button>
+        <button type="button" id="btn-retry-order" class="btn-ctrl btn-outline">바르게 다시 쓰기</button>
+        <button type="button" id="btn-next-after-order" class="btn-ctrl btn-primary">다음 글자 →</button>
+      </footer>
+
+      <!-- 따라쓰기 2회 실패 시 보조 안전망 -->
+      <div id="trace-escape-row" class="trace-escape-row hidden">
+        <button type="button" id="btn-skip-trace" class="btn-text-util">괜찮아, 다음 알파벳부터 써볼까 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 단원 성적표 & 빨간 도장 화면 ==================== -->
+    <section id="view-result" class="view" aria-label="영어 받아쓰기 성적표">
+      <header class="result-header">
+        <span id="result-course-name" class="result-course-name">1교시 1단원 · 큰 글자 A~G</span>
+        <div class="result-score-card">
+          <div class="score-left">
+            <span class="score-caption">오늘 영어 받아쓰기 점수</span>
+            <div class="score-value-wrap">
+              <strong id="result-score-num" class="score-num">100</strong>
+              <span class="score-unit">점</span>
+            </div>
+            <p id="result-summary-text" class="score-summary">참 잘함 7 · 순서·줄 아까움 0 · 따라쓰기 0</p>
+          </div>
+          <!-- 빨간 '참 잘했어요' 도장 -->
+          <div id="result-stamp" class="good-job-stamp" aria-label="참 잘했어요 도장">
+            <div class="stamp-inner">
+              <span class="stamp-star">★</span>
+              <span id="stamp-label" class="stamp-label">참 잘했어요</span>
+            </div>
+          </div>
+        </div>
+        <p id="result-mom-praise" class="result-mom-praise">“우와, 끝까지 다 썼네! 우리 아가 정말 기특하다. 다음 칸도 이어서 해볼까?”</p>
+      </header>
+
+      <section class="result-notebook-section">
+        <h2 class="section-mini-title">내가 네 줄에 직접 쓴 영어 공책</h2>
+        <div id="result-grid" class="result-grid"></div>
+      </section>
+
+      <footer class="result-actions">
+        <button type="button" id="btn-next-course" class="btn-next-course">이어서 1교시 2단원 (H~N) 쓰기 →</button>
+        <div class="result-sub-actions">
+          <button type="button" id="btn-retry-course" class="btn-sub">한 번 더 쓰기</button>
+          <button type="button" id="btn-result-board" class="btn-sub">ABC 벽보</button>
+          <button type="button" id="btn-result-lobby" class="btn-sub">목차로</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 5. 나의 ABC 알파벳 벽보 ==================== -->
+    <section id="view-board" class="view" aria-label="나의 ABC 알파벳 벽보">
+      <header class="board-topbar">
+        <button type="button" id="btn-board-lobby" class="btn-top-nav">← 목차로</button>
+        <h2 class="board-title">나의 ABC 알파벳 벽보</h2>
+        <span id="board-count-badge" class="cover-stamp-mini">0 / 78</span>
+      </header>
+
+      <div class="board-legend">
+        <span><i class="dot dot-perfect"></i>참 잘했어요 (◎)</span>
+        <span><i class="dot dot-order"></i>순서·줄 아까움 (△)</span>
+        <span><i class="dot dot-traced"></i>따라 썼어요</span>
+        <span><i class="dot dot-none"></i>아직 안 씀</span>
+      </div>
+
+      <div class="board-scroll-area">
+        <div class="board-section">
+          <div class="board-section-head">
+            <h3>1교시 대문자 벽보 (A~Z · 26칸)</h3>
+            <button type="button" class="btn-mini-go" data-board-course="upper" data-board-unit="0">써볼까 →</button>
+          </div>
+          <div id="board-upper" class="board-strip board-strip-alpha"></div>
+        </div>
+
+        <div class="board-section">
+          <div class="board-section-head">
+            <h3>2교시 소문자 벽보 (a~z · 26칸)</h3>
+            <button type="button" class="btn-mini-go" data-board-course="lower" data-board-unit="0">써볼까 →</button>
+          </div>
+          <div id="board-lower" class="board-strip board-strip-alpha"></div>
+        </div>
+
+        <div class="board-section">
+          <div class="board-section-head">
+            <h3>3교시 대·소문자 짝꿍 (Aa~Zz · 26쌍)</h3>
+            <button type="button" class="btn-mini-go" data-board-course="pair" data-board-unit="0">써볼까 →</button>
+          </div>
+          <div id="board-pair" class="board-strip board-strip-pair"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/alphabetData.js"></script>
+  <script src="./js/strokeEngine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
