@@ -66,6 +66,7 @@
     autoNextTimer: null,
     toastTimer: null,
     canvasCssSize: 320,
+    praiseIndex: 0,
     speakLog: []
   };
 
@@ -223,16 +224,26 @@
       if (lang.indexOf('ko') === 0 && cachedKoVoice) utter.voice = cachedKoVoice;
       if (lang.indexOf('en') === 0 && cachedEnVoice) utter.voice = cachedEnVoice;
 
-      utter.onstart = function () { el.btnSpeak.classList.add('speaking'); };
+      var started = false;
+      utter.onstart = function () {
+        started = true;
+        el.btnSpeak.classList.add('speaking');
+        if (typeof onDone === 'function') {
+          state.speakTimers.push(setTimeout(finishOnce, Math.max(2400, text.length * 240 + 1600)));
+        }
+      };
       utter.onend = finishOnce;
       utter.onerror = finishOnce;
 
       window.speechSynthesis.speak(utter);
 
-      // 헤드리스/일부 모바일 웹뷰에서 onend가 누락될 때를 대비한 안전 폴백
+      // 헤드리스/음성팩 미설치 환경에서도 멈추지 않도록 미시작 폴백
       if (typeof onDone === 'function') {
-        var estMs = Math.max(450, Math.min(2600, text.length * 75));
-        var fallbackTimer = setTimeout(finishOnce, estMs);
+        var voicesNow = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        var noStartMs = voicesNow.length === 0 ? 120 : Math.max(1400, text.length * 160 + 900);
+        var fallbackTimer = setTimeout(function () {
+          if (!started && !doneCalled) finishOnce();
+        }, noStartMs);
         state.speakTimers.push(fallbackTimer);
       }
     } catch (e) {
@@ -240,20 +251,40 @@
     }
   }
 
-  function speakKorean(text, delayMs) {
+  function nextPerfectPraise() {
+    var list = DATA.MOM_VOICES.perfect;
+    var msg = list[state.praiseIndex % list.length];
+    state.praiseIndex += 1;
+    return msg;
+  }
+
+  function speakKorean(text, delayMs, onDone) {
     stopSpeaking();
     var delay = typeof delayMs === 'number' ? delayMs : 0;
     function run() {
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      logAndDispatchUtterance(text, 'ko-KR', 0.88, 1.05);
+      logAndDispatchUtterance(text, 'ko-KR', 0.88, 1.05, onDone);
     }
     if (delay > 0) {
       state.speakTimers.push(setTimeout(run, delay));
     } else {
       run();
     }
+  }
+
+  function speakKoreanThenProceed(text, minHoldMs, afterPauseMs, nextFn) {
+    var startedAt = Date.now();
+    var proceeded = false;
+    function scheduleNext() {
+      if (proceeded) return;
+      proceeded = true;
+      var elapsed = Date.now() - startedAt;
+      var waitMs = Math.max(afterPauseMs, minHoldMs - elapsed);
+      state.autoNextTimer = setTimeout(nextFn, waitMs);
+    }
+    speakKorean(text, 0, scheduleNext);
   }
 
   function speakEnglish(letterText, delayMs) {
@@ -803,10 +834,9 @@
         var traceMsg = DATA.pickRandom(DATA.MOM_VOICES.traceSuccess);
         showGradeOverlay('◎');
         setFeedback('perfect', '◎', traceMsg + ' (5점)');
-        speakKorean(traceMsg, 0);
-        state.autoNextTimer = setTimeout(function () {
+        speakKoreanThenProceed(traceMsg, 1100, 420, function () {
           commitQuestionResult(item, 'traced', '◎', 5, thumb);
-        }, 1150);
+        });
       } else {
         state.traceFailCount += 1;
         var retryMsg = DATA.pickRandom(DATA.MOM_VOICES.traceRetry);
@@ -830,12 +860,12 @@
     if (evalRes.grade === 'perfect') {
       state.isBusy = true;
       updateActionButtons();
+      var praiseMsg = nextPerfectPraise();
       showGradeOverlay('◎');
-      setFeedback('perfect', '◎', evalRes.reason);
-      speakKorean(evalRes.reason, 0);
-      state.autoNextTimer = setTimeout(function () {
+      setFeedback('perfect', '◎', praiseMsg);
+      speakKoreanThenProceed(praiseMsg, 1100, 420, function () {
         commitQuestionResult(item, 'perfect', '◎', 10, thumb);
-      }, 1200);
+      });
     } else if (evalRes.grade === 'order') {
       state.isBusy = true;
       updateActionButtons();
