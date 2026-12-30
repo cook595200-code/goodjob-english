@@ -1,18 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#FDFBF7"/>
-  <rect x="34" y="34" width="444" height="444" rx="82" fill="#FFFDF8" stroke="#2C5E8A" stroke-width="14"/>
-  <!-- 4줄(4선) 영어 공책 가이드선 -->
-  <line x1="68" y1="138" x2="444" y2="138" stroke="#A7C2DC" stroke-width="6"/>
-  <line x1="68" y1="234" x2="444" y2="234" stroke="#B4CBE0" stroke-width="6" stroke-dasharray="16 14"/>
-  <line x1="68" y1="348" x2="444" y2="348" stroke="#E06A60" stroke-width="9"/>
-  <line x1="68" y1="416" x2="444" y2="416" stroke="#C7D5E2" stroke-width="5"/>
-  <!-- 먹물 대문자 A + 소문자 a -->
-  <path d="M114 348 L182 140 L250 348" fill="none" stroke="#1A1A1A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="140" y1="276" x2="224" y2="276" stroke="#1A1A1A" stroke-width="26" stroke-linecap="round"/>
-  <circle cx="332" cy="292" r="52" fill="none" stroke="#1A1A1A" stroke-width="28"/>
-  <line x1="384" y1="236" x2="384" y2="348" stroke="#1A1A1A" stroke-width="28" stroke-linecap="round"/>
-  <!-- 빨간 '참 잘했어요' 별 도장 -->
-  <circle cx="386" cy="126" r="66" fill="#FDFBF7" fill-opacity="0.9" stroke="#D94336" stroke-width="13"/>
-  <circle cx="386" cy="126" r="44" fill="none" stroke="#D94336" stroke-width="6.5" stroke-dasharray="10 7"/>
-  <text x="386" y="140" text-anchor="middle" fill="#D94336" font-size="42" font-weight="700" font-family="sans-serif">★</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B4C8C"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#13255B"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="5"/>
+  <circle cx="256" cy="232" r="172" fill="#FFFDF9" filter="url(#sh)"/>
+  <circle cx="256" cy="232" r="156" fill="none" stroke="#D97706" stroke-width="7"/>
+  <!-- 4선 노트 가이드 -->
+  <line x1="126" y1="176" x2="386" y2="176" stroke="#BFDBFE" stroke-width="4"/>
+  <line x1="118" y1="224" x2="394" y2="224" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="10 8"/>
+  <line x1="122" y1="286" x2="390" y2="286" stroke="#E05A4F" stroke-width="5"/>
+  <text x="256" y="276" text-anchor="middle" fill="#1E3A8A" font-size="146" font-weight="900" font-family="Pretendard, Noto Sans KR, Arial, sans-serif" letter-spacing="-4">Aa</text>
+  <!-- 빨간 참 잘했어요 미니 도장 -->
+  <g transform="translate(358, 128) rotate(14)">
+    <circle cx="0" cy="0" r="36" fill="#FFFDF9" stroke="#D94336" stroke-width="5"/>
+    <text x="0" y="9" text-anchor="middle" fill="#D94336" font-size="22" font-weight="900" font-family="Noto Sans KR, sans-serif">100</text>
+  </g>
+  <rect x="92" y="420" width="328" height="50" rx="25" fill="#FFFFFF" filter="url(#sh)"/>
+  <text x="256" y="453" text-anchor="middle" fill="#1E3A8A" font-size="24" font-weight="900" letter-spacing="1.2" font-family="Pretendard, Noto Sans KR, Arial, sans-serif">GOODJOB ENGLISH</text>
 </svg>

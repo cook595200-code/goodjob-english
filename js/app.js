@@ -76,7 +76,10 @@
     praiseIndex: 0,
     currentHintCount: 0,
     currentWrongReasons: [],
-    speakLog: []
+    speakLog: [],
+    audioUnlocked: false,
+    lastScore100: 100,
+    deferredInstallPrompt: null
   };
 
   var guideRenderer = ENGINE.createGuideRenderer();
@@ -114,6 +117,13 @@
     practiceProgressText: document.getElementById('practice-progress-text'),
     practiceProgressBar: document.getElementById('practice-progress-bar'),
     btnSpeak: document.getElementById('btn-speak'),
+    btnSpeakSlow: document.getElementById('btn-speak-slow'),
+    btnStartChallenge10: document.getElementById('btn-start-challenge10'),
+    btnShareResult: document.getElementById('btn-share-result'),
+    btnInstallAppResult: document.getElementById('btn-install-app-result'),
+    installGuideModal: document.getElementById('install-guide-modal'),
+    btnCloseInstallModal: document.getElementById('btn-close-install-modal'),
+    btnOkInstallModal: document.getElementById('btn-ok-install-modal'),
     caseModeBadge: document.getElementById('case-mode-badge'),
     pronHintText: document.getElementById('pron-hint-text'),
     btnTogglePron: document.getElementById('btn-toggle-pron'),
@@ -340,14 +350,27 @@
     speakKorean(text, 0, scheduleNext);
   }
 
-  function speakEnglish(letterText, delayMs) {
+  function unlockMobileAudioOnce() {
+    if (state.audioUnlocked) return;
+    state.audioUnlocked = true;
+    if ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
+      try {
+        var silent = new window.SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      } catch (e) {}
+    }
+  }
+
+  function speakEnglish(letterText, delayMs, customRate) {
     stopSpeaking();
     var delay = typeof delayMs === 'number' ? delayMs : 0;
+    var rate = typeof customRate === 'number' ? customRate : 1.0;
     function run() {
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      logAndDispatchUtterance(letterText, 'en-US', 0.82, 1.0);
+      logAndDispatchUtterance(letterText, 'en-US', rate, 1.0);
     }
     if (delay > 0) {
       state.speakTimers.push(setTimeout(run, delay));
@@ -605,6 +628,34 @@
   // =========================================================
   // 5. 코스 시작 & 문제 출제
   // =========================================================
+  function startChallenge10() {
+    var upperPool = DATA.UPPERCASE.slice();
+    var lowerPool = DATA.LOWERCASE.slice();
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return arr;
+    }
+    var picked = shuffle(upperPool).slice(0, 5).concat(shuffle(lowerPool).slice(0, 5));
+
+    state.session = {
+      courseType: 'challenge10',
+      unitIndex: 0,
+      key: 'challenge10',
+      title: '🎯 영어 받아쓰기 100점 챌린지 (10문제)',
+      shortLabel: '10문제 챌린지',
+      caseBadge: '대·소문자 10문제',
+      items: picked,
+      index: 0,
+      results: []
+    };
+
+    showView('practice');
+    loadCurrentQuestion();
+  }
+
   function startCourse(courseType, unitIndex) {
     var parsedUnit = unitIndex === 'all' || unitIndex === -1 ? -1 : Number(unitIndex) || 0;
     var meta = DATA.getCourseMeta(courseType, parsedUnit);
@@ -682,8 +733,15 @@
     el.practiceProgressBar.style.width = Math.round((curNum / totalNum) * 100) + '%';
 
     // 대·소문자 혼동 방지 상단 배지
-    el.caseModeBadge.textContent = '[' + state.session.caseBadge + ']';
-    el.caseModeBadge.className = 'case-mode-badge case-' + state.session.courseType;
+    var itemCaseType = state.session.courseType;
+    var itemCaseBadge = state.session.caseBadge;
+    if (state.session.courseType === 'challenge10') {
+      var isLowerChar = /^[a-z]$/.test(item.char);
+      itemCaseType = isLowerChar ? 'lower' : 'upper';
+      itemCaseBadge = isLowerChar ? '작은 글자 소문자 쓰기' : '큰 글자 대문자 쓰기';
+    }
+    el.caseModeBadge.textContent = '[' + itemCaseBadge + ']';
+    el.caseModeBadge.className = 'case-mode-badge case-' + itemCaseType;
 
     // 3교시 짝꿍 중앙 세로 구분선 토글
     el.canvasFrame.classList.toggle('pair-mode', state.session.courseType === 'pair');
@@ -699,17 +757,18 @@
     el.controlsOrderReview.classList.add('hidden');
     el.traceEscapeRow.classList.add('hidden');
 
-    setFeedback('', '', DATA.pickRandom(DATA.MOM_VOICES.writingReady[state.session.courseType]));
+    var readyPool = DATA.MOM_VOICES.writingReady[itemCaseType] || DATA.MOM_VOICES.writingReady.upper;
+    setFeedback('', '', DATA.pickRandom(readyPool));
     clearDrawCanvas();
     clearGuideCanvas();
     updateActionButtons();
 
-    // 단원 첫 문제: 한국어 대·소문자/짝꿍 안내 → 400ms 쉬고 → 영어(en-US, rate 0.82) 알파벳 호명
+    // 단원 첫 문제: 한국어 대·소문자/짝꿍 안내 → 350ms 쉬고 → 영어(en-US, 1.0x) 알파벳 호명
     if (state.session.index === 0) {
-      var koIntro = DATA.MOM_VOICES.unitIntro[state.session.courseType];
+      var koIntro = DATA.MOM_VOICES.unitIntro[itemCaseType] || DATA.MOM_VOICES.unitIntro.upper;
       speakKoreanThenEnglish(koIntro, item.speech, 320);
     } else {
-      speakEnglish(item.speech, 350);
+      speakEnglish(item.speech, 350, 1.0);
     }
   }
 
@@ -1107,11 +1166,18 @@
     });
 
     var score100 = Math.round((sumRaw / maxRaw) * 100);
+    state.lastScore100 = score100;
     state.progress.unitBest[s.key] = Math.max(score100, state.progress.unitBest[s.key] || 0);
     state.progress.stamps[s.key] = true;
 
-    var nextInfo = computeNextCourse(s);
-    state.progress.lastPosition = nextInfo.nextPos;
+    var nextInfo = s.courseType === 'challenge10'
+      ? {
+          label: '🎯 10문제 챌린지 한 번 더 도전하기 →',
+          action: function () { startChallenge10(); },
+          nextPos: state.progress.lastPosition
+        }
+      : computeNextCourse(s);
+    if (nextInfo.nextPos) state.progress.lastPosition = nextInfo.nextPos;
     saveProgress();
 
     analytics.recordSession({
@@ -1168,8 +1234,58 @@
   // 9. 이벤트 바인딩 & 오프라인 Service Worker 등록
   // =========================================================
   function bindEvents() {
+    // 모바일 첫 터치 시 오디오 잠금 자동 해제
+    window.addEventListener('pointerdown', unlockMobileAudioOnce, { once: true, passive: true });
+    window.addEventListener('touchstart', unlockMobileAudioOnce, { once: true, passive: true });
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+    });
+
     el.btnOpenNotebook.addEventListener('click', openNotebookFromCover);
     el.btnBackCover.addEventListener('click', function () { showView('cover'); });
+    if (el.btnStartChallenge10) {
+      el.btnStartChallenge10.addEventListener('click', startChallenge10);
+    }
+    if (el.btnShareResult) {
+      el.btnShareResult.addEventListener('click', function () {
+        var shareUrl = 'https://cook595200-code.github.io/goodjob-english/';
+        var shareMsg = '영어 받아쓰기 100점 만점에 ' + state.lastScore100 + '점 성공! ✨\n한줄 소감: \n👉 ' + shareUrl;
+        if (navigator.share) {
+          navigator.share({
+            title: 'GoodJob English — 영어 받아쓰기 ' + state.lastScore100 + '점 인증!',
+            text: shareMsg,
+            url: shareUrl
+          }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareMsg).then(function () {
+            showToast('점수 인증 문구를 복사했어! 카톡에 바로 붙여넣어 보내봐~');
+          }).catch(function () {
+            showToast('점수 인증: ' + state.lastScore100 + '점!');
+          });
+        } else {
+          showToast('영어 받아쓰기 ' + state.lastScore100 + '점 성공!');
+        }
+      });
+    }
+    if (el.btnInstallAppResult) {
+      el.btnInstallAppResult.addEventListener('click', function () {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          state.deferredInstallPrompt.userChoice.then(function () {
+            state.deferredInstallPrompt = null;
+          });
+        } else if (el.installGuideModal) {
+          el.installGuideModal.classList.remove('hidden');
+        }
+      });
+    }
+    if (el.btnCloseInstallModal) {
+      el.btnCloseInstallModal.addEventListener('click', function () { el.installGuideModal.classList.add('hidden'); });
+    }
+    if (el.btnOkInstallModal) {
+      el.btnOkInstallModal.addEventListener('click', function () { el.installGuideModal.classList.add('hidden'); });
+    }
 
     document.querySelectorAll('[data-course]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1273,8 +1389,14 @@
     el.btnGoLobby.addEventListener('click', function () { showView('lobby'); });
     el.btnSpeak.addEventListener('click', function () {
       var item = getCurrentItem();
-      if (item) speakEnglish(item.speech, 0);
+      if (item) speakEnglish(item.speech, 0, 1.0);
     });
+    if (el.btnSpeakSlow) {
+      el.btnSpeakSlow.addEventListener('click', function () {
+        var item = getCurrentItem();
+        if (item) speakEnglish(item.speech, 0, 0.7);
+      });
+    }
 
     el.btnTogglePron.addEventListener('click', function () {
       state.progress.hidePronHint = !state.progress.hidePronHint;
@@ -1460,6 +1582,8 @@
       return res;
     },
     startCourse: startCourse,
+    startChallenge10: startChallenge10,
+    finishSessionForTest: finishSession,
     showView: showView,
     openNotebookFromCover: openNotebookFromCover
   };
